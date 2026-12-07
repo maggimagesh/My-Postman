@@ -3,6 +3,10 @@
 # Needs: npm install (once), dpkg-deb. Works offline.
 set -e
 cd "$(dirname "$0")"
+# `npm run deb` exports the user's npm config to this script as npm_config_* variables. npm 12
+# rejects an allow-scripts value that arrives that way (EALLOWSCRIPTS) in the `npm prune` below,
+# e.g. when ~/.npmrc has allow-scripts=... (npm/cli#9783). Prune runs no scripts, so drop it.
+unset npm_config_allow_scripts NPM_CONFIG_ALLOW_SCRIPTS
 VER=$(node -p "require('./package.json').version")
 P=build/pkg
 APP=$P/opt/my-postmaster/resources/app
